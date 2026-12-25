@@ -180,19 +180,27 @@ function groupFacts(keepId, copyIds) {
 }
 
 function listPage() {
-  const groups = state.groups;
+  // Lifts where only skipped workouts are left can't be joined here, so they don't count as split.
+  const byHand = [];
+  const groups = state.groups.filter((g) => {
+    const plan = planMerge({ workouts: state.workouts, routines: state.routines, keepId: g.keep.id, copyIds: g.copies.map((c) => c.exercise.id) });
+    if (!plan.jobs.length && plan.skipped.length) byHand.push({ g, plan });
+    return plan.jobs.length;
+  });
   const wrong = groups.reduce((n, g) => n + groupFacts(g.keep.id, g.copies.map((c) => c.exercise.id)).moving, 0);
   const empty = !state.workouts.length;
   show(
     state.source.sample && notice('This is a made-up account. Join, stop and undo as much as you like: nothing here touches Hevy.'),
     h('section', {},
-      h('h1', {}, empty ? 'No workouts here yet' : groups.length ? `${plural(groups.length, 'lift')} ${groups.length === 1 ? 'looks' : 'look'} split` : 'No split lifts found'),
+      h('h1', {}, empty ? 'No workouts here yet' : groups.length ? `${plural(groups.length, 'lift')} ${groups.length === 1 ? 'looks' : 'look'} split` : byHand.length ? 'Nothing left to join' : 'No split lifts found'),
       h('p', { class: 'lead' }, empty
         ? 'SameLift needs at least one saved workout. Log a session in Hevy, then come back.'
         : groups.length
           ? `${plural(wrong, 'logged session')} may be sitting under a second name. SameLift read ${plural(state.workouts.length, 'workout')}.`
           : `SameLift read ${plural(state.workouts.length, 'workout')} and ${plural(state.history.size, 'exercise')}. If you know two that belong together, pick them below.`),
-      groups.length ? h('ul', { class: 'cards' }, groups.map(card)) : null),
+      groups.length ? h('ul', { class: 'cards' }, groups.map(card)) : null,
+      byHand.length ? h('details', {}, h('summary', {}, `${plural(byHand.reduce((n, x) => n + x.plan.skipped.length, 0), 'workout')} to change by hand in Hevy`),
+        h('ul', { class: 'jobs' }, byHand.flatMap(({ g, plan }) => plan.skipped.map((j) => h('li', {}, `${day(j.date)}, ${j.title}: swap in “${g.keep.title}”. SameLift skipped it because it ${SKIPPED[j.blocked]}.`))))) : null),
     !empty && state.history.size > 1 && manualPicker(),
     undoSection());
 }
