@@ -1,0 +1,13 @@
+{
+  "name": "samelift-for-hevy",
+  "version": "1.0.0",
+  "description": "Joins one lift's history when Hevy has it saved under several names. Independent add-on for Hevy.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.mjs"
+  }
+}
