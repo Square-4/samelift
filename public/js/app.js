@@ -17,6 +17,7 @@ const PROBLEMS = {
   declined: 'You chose not to connect, so nothing was read. You can still try the sample workouts.',
   try_again: 'Hevy could not finish signing you in. Please try connecting again.',
   busy: 'Hevy is getting a lot of requests right now. Wait a few minutes, then connect again.',
+  no_server: 'SameLift’s server didn’t answer, so connecting won’t work right now. Reload in a minute. The sample workouts still work.',
   not_ready: 'Connecting to Hevy is not switched on for this copy of SameLift. The sample workouts work.',
 };
 const ERRORS = {
@@ -71,7 +72,7 @@ function startPage(message, ready = true) {
         h('div', { class: 'actions' },
           ready ? h('a', { class: 'btn primary', href: '/auth/login' }, 'Connect Hevy') : null,
           h('button', { class: ready ? 'btn' : 'btn primary', type: 'button', onclick: () => begin(sampleSource()) }, 'Try with sample workouts')),
-        h('p', { class: 'fine' }, 'Nothing changes in Hevy until you press Join.')),
+        h('p', { class: 'fine' }, ready ? 'Nothing changes in Hevy until you press Join.' : 'Connecting to Hevy isn’t switched on here yet.')),
       heroChart()),
     h('section', { class: 'facts' },
       h('div', {}, h('h2', {}, 'How a lift gets split'),
@@ -459,8 +460,8 @@ function undoSection() {
 const query = new URLSearchParams(location.search);
 if (query.has('sample')) begin(sampleSource());
 else {
-  const s = await status().catch(() => ({ ready: true, connected: false }));
+  const s = await status().catch(() => ({ ready: false, connected: false, problem: 'no_server' }));
   if (query.size) history.replaceState(null, '', '/');
   if (s.connected && !query.get('problem')) begin(hevySource());
-  else startPage(PROBLEMS[query.get('problem')], s.ready);
+  else startPage(PROBLEMS[query.get('problem') ?? s.problem], s.ready);
 }

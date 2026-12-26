@@ -12,6 +12,19 @@ test('the Cloudflare entry file answers the API and leaves pages to the static h
   assert.equal(await (await get('/privacy')).text(), 'page /privacy');
 });
 
+test('Cloudflare needs no address setting: a first deploy with no settings works', async () => {
+  const get = (u, env) => worker.fetch(new Request(u), env);
+  assert.equal((await (await get('https://a.test/api/status', {})).json()).ready, false);
+  assert.equal((await get('https://a.test/auth/login', {})).headers.get('location'), '/?problem=not_ready');
+  assert.equal((await get('http://a.test/auth/login', {})).headers.get('location'), 'https://a.test/auth/login');
+  const keys = { HEVY_CLIENT_ID: 'id', HEVY_CLIENT_SECRET: 'secret-value', SESSION_KEY: 'k'.repeat(40) };
+  const r = await get('https://a.test/auth/login', keys);
+  const to = new URL(r.headers.get('location'));
+  assert.equal(to.searchParams.get('redirect_uri'), 'https://a.test/auth/callback');
+  assert.doesNotMatch(to.href, /secret-value/);
+  assert.match(r.headers.get('set-cookie'), /^__Host-.*Secure/);
+});
+
 test('static pages on Cloudflare get the same security headers as the server', async () => {
   const text = (await readFile(new URL('../public/_headers', import.meta.url), 'utf8')).toLowerCase();
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) assert.ok(text.includes(`${k}: ${v}`.toLowerCase()), k);

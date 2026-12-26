@@ -10,7 +10,8 @@ An independent add-on. Not made, sponsored or endorsed by Hevy.
 
 ## Try it without an account
 
-Open the site and choose **Try with sample workouts**, or run it on your computer (Node 20 or newer,
+Open <https://samelift.hevy-square.workers.dev/?sample>, or go to
+<https://samelift.hevy-square.workers.dev> and choose **Try with sample workouts**, or run it on your computer (Node 20 or newer,
 nothing to install):
 
 ```
@@ -70,7 +71,7 @@ workouts.
 2. Copy `.env.example` to `.env` and fill it in.
 3. `npm start`
 
-To host it on Cloudflare Workers, set `APP_URL`, `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET` and `SESSION_KEY`
+To host it on Cloudflare Workers, set `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET` and `SESSION_KEY`
 as secrets and deploy with `wrangler.jsonc`. Add `<your address>/auth/callback` as a redirect address in Hevy.
 
 ## Tests
